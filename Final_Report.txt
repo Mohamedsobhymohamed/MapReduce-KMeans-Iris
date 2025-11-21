@@ -1,0 +1,104 @@
+==========================================
+          HADOOP K-MEANS PROJECT
+==========================================
+
+-----------------------------------
+1. Overview
+-----------------------------------
+This project implements the K-Means clustering algorithm using Hadoop MapReduce.  
+The experiment was divided into two main parts:
+
+• Part 1 – Data Preparation and Setup  
+• Part 2 – K-Means Clustering using MapReduce
+
+The dataset used is the Iris dataset, which contains measurements of iris flowers 
+(sepal length, sepal width, petal length, petal width). The goal is to cluster 
+the samples into three groups that represent the three flower species.
+
+-----------------------------------
+2. Part One: Data Preparation & Setup
+-----------------------------------
+In this part, the objective was to prepare the dataset and configure the Hadoop environment.
+
+Steps performed:
+- Installed and configured Hadoop in pseudo-distributed mode.
+- Created working directories in HDFS for the project:
+  `/user/mohamedsaker/kmeans/input/`
+- Collected and cleaned the dataset (iris.data).
+- Converted the raw dataset to numeric-only values (data_numeric.txt).
+- Created an initial centroids file (centroids.txt) with three random centroid points.
+- Uploaded all input files to HDFS using:
+  `hdfs dfs -put data.txt centroids.txt /user/$(whoami)/kmeans/input/`
+- Verified the successful upload with:
+  `hdfs dfs -ls /user/$(whoami)/kmeans/input`
+
+Result:
+At the end of Part One, the Hadoop environment was ready with the input data 
+and initial centroids properly stored in HDFS.
+
+-----------------------------------
+3. Part Two: K-Means Clustering using MapReduce
+-----------------------------------
+In this part, the MapReduce job was executed to iteratively refine centroids 
+until convergence.
+
+Execution command:
+`hadoop jar kmeans.jar KMeans /user/$(whoami)/kmeans/input/data.txt /user/$(whoami)/kmeans/input/centroids.txt /user/$(whoami)/kmeans/output`
+
+-----------------------------------
+4. Final Centroids After Convergence
+-----------------------------------
+Cluster 0: 5.0060, 3.4180, 1.4640, 0.2440  
+Cluster 1: 5.5800, 2.6333, 3.9867, 1.2333  
+Cluster 2: 6.5543, 2.9743, 5.3000, 1.8657  
+
+-----------------------------------
+5. Number of Iterations
+-----------------------------------
+The algorithm converged after approximately 3 iterations, 
+where the centroids stabilized and showed minimal change between runs.
+
+-----------------------------------
+6. MapReduce Process Explanation
+-----------------------------------
+Mapper:
+- Reads each data point from HDFS.
+- Calculates the distance between the point and each centroid.
+- Assigns the point to the nearest centroid and emits (centroid_id, point).
+
+Reducer:
+- Receives all points assigned to the same centroid ID.
+- Computes the average of all points in that cluster.
+- Outputs the updated centroid to HDFS for the next iteration.
+
+-----------------------------------
+7. Execution Summary
+-----------------------------------
+- Input files: data.txt, centroids.txt  
+- Output directory: /user/mohamedsaker/kmeans/output/  
+- Generated files:
+  - KMeans.java, KMeans.class, kmeans.jar
+  - centroids.txt, data.txt, data_numeric.txt
+  - Final_Report.pdf (this report)
+
+-----------------------------------
+8. Problems faced and Solutions
+-----------------------------------
+1. Hadoop Setup Issue:
+Hadoop initially failed to start due to incorrect configuration files.
+Solution: Fixed paths and namenode settings in configuration files, then restarted daemons.
+
+2. Class/Job Errors:
+The JAR file failed because the main class wasn’t properly defined.
+Solution: Recompiled KMeans.java with the Hadoop classpath and rebuilt the JAR.
+
+3. HDFS Path Errors:
+Some input/output directories were missing or already existed.
+Solution: Verified paths with hdfs dfs -ls and recreated or removed directories as needed.
+
+4. Floating-Point Precision:
+Small variations in centroid values between iterations.
+Solution: Applied consistent double precision and confirmed convergence.
+
+
+
